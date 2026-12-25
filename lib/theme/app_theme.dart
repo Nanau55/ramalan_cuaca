@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   static const primaryBlue = Color(0xFF0A57C3);
-  static const softBlueBg = Color(0xFFEFF4FF);
+  static const softBlueBg = Color(0xFFDCE9FF);
   static const surfaceWhite = Color(0xFFFFFFFF);
-  static const backgroundTop = Color(0xFFF3F6FC);
-  static const backgroundBottom = Color(0xFFFAFBFD);
+  static const backgroundTop = Color(0xFFD6E6FF);
+  static const backgroundBottom = Color(0xFFEDF4FF);
   static const textPrimary = Color(0xFF0F172A);
   static const textSecondary = Color(0xFF475569);
   static const textMuted = Color(0xFF64748B);
-  static const borderSoft = Color(0xFFE2E8F0);
+  static const borderSoft = Color(0xFFC7DBFA);
   static const accentIndigo = Color(0xFF4F46E5);
   static const accentAmber = Color(0xFFF59E0B);
   static const accentPurple = Color(0xFF7C3AED);

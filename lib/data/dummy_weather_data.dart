@@ -7,10 +7,29 @@ class DummyWeatherData {
 
   static const hourly = [
     HourlyForecast(
+      time: '00:00',
+      temp: 23.8,
+      condition: WeatherConditionType.cloudy,
+    ),
+    HourlyForecast(
+      time: '03:00',
+      temp: 23.3,
+      condition: WeatherConditionType.cloudy,
+    ),
+    HourlyForecast(
+      time: '06:00',
+      temp: 24.2,
+      condition: WeatherConditionType.sunny,
+    ),
+    HourlyForecast(
+      time: '09:00',
+      temp: 29.6,
+      condition: WeatherConditionType.sunny,
+    ),
+    HourlyForecast(
       time: '12:00',
       temp: 27.8,
       condition: WeatherConditionType.heavyRain,
-      isSelected: true,
     ),
     HourlyForecast(
       time: '15:00',

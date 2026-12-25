@@ -17,12 +17,23 @@ class _AssistantScreenState extends State<AssistantScreen> {
   final ScrollController _scrollController = ScrollController();
   final List<ChatMessage> _messages = List.of(DummyWeatherData.initialMessages);
 
-  void _sendMessage(String rawText) {
+  bool _typing = false;
+
+  Future<void> _sendMessage(String rawText) async {
     final text = rawText.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty || _typing) return;
 
     setState(() {
       _messages.add(ChatMessage(text: text, isUser: true));
+      _typing = true;
+    });
+    _controller.clear();
+    _scrollToEnd();
+
+    await Future.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+    setState(() {
+      _typing = false;
       _messages.add(
         ChatMessage(
           text: _generateSmartReply(text),
@@ -33,8 +44,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
         ),
       );
     });
-    _controller.clear();
+    _scrollToEnd();
+  }
 
+  void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
@@ -237,6 +250,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
                   // Bubbles
                   ..._messages.map((msg) => _ChatBubble(message: msg)),
+                  if (_typing) const Text('AwanKu sedang mengetik…'),
                 ],
               ),
             ),

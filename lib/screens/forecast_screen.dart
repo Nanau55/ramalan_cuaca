@@ -217,11 +217,66 @@ class ForecastScreen extends StatelessWidget {
           const SizedBox(height: 12),
 
           // Daftar Prakiraan Harian
-          ...DummyWeatherData.daily.map(
-            (day) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _DailyForecastCard(item: day),
+          LayoutBuilder(
+            builder: (context, box) => Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final day in DummyWeatherData.daily)
+                  SizedBox(
+                    width: box.maxWidth >= 800
+                        ? (box.maxWidth - 12) / 2
+                        : box.maxWidth,
+                    child: _ExpandableDay(item: day),
+                  ),
+              ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExpandableDay extends StatefulWidget {
+  final DailyForecast item;
+
+  const _ExpandableDay({required this.item});
+
+  @override
+  State<_ExpandableDay> createState() => _ExpandableDayState();
+}
+
+class _ExpandableDayState extends State<_ExpandableDay> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final tip = switch (widget.item.condition) {
+      WeatherConditionType.sunny => 'Cocok untuk menjemur dan olahraga luar.',
+      WeatherConditionType.cloudy => 'Nyaman untuk jalan santai.',
+      WeatherConditionType.lightRain => 'Bawa payung lipat.',
+      _ => 'Tunda kegiatan luar ruang dan bawa jas hujan.',
+    };
+    return GestureDetector(
+      onTap: () => setState(() => _open = !_open),
+      child: Column(
+        children: [
+          _DailyForecastCard(item: widget.item),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            child: _open
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.tips_and_updates_outlined, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(tip)),
+                      ],
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
           ),
         ],
       ),

@@ -27,11 +27,11 @@ class SoftCard extends StatelessWidget {
             ? LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: gradientColors!,
+                colors: const [Color(0xFFD9E9FF), Color(0xFFBBD6FF)],
               )
             : null,
-        color: gradientColors == null ? AppColors.surfaceWhite : null,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+        color: gradientColors == null ? const Color(0xFFF7FAFF) : null,
+        border: Border.all(color: AppColors.borderSoft),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF1E3A8A).withValues(alpha: 0.06),

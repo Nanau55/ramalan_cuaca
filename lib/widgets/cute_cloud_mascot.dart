@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class CuteCloudMascot extends StatelessWidget {
+class CuteCloudMascot extends StatefulWidget {
   final double size;
   final bool showSun;
   final bool showLightning;
@@ -13,14 +13,60 @@ class CuteCloudMascot extends StatelessWidget {
   });
 
   @override
+  State<CuteCloudMascot> createState() => _CuteCloudMascotState();
+}
+
+class _CuteCloudMascotState extends State<CuteCloudMascot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _float = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 2),
+  );
+  bool _bounce = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _float.stop();
+    } else if (!_float.isAnimating) {
+      _float.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _float.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size * 0.88,
-      child: CustomPaint(
-        painter: _CloudMascotPainter(
-          showSun: showSun,
-          showLightning: showLightning,
+    return GestureDetector(
+      onTap: () => setState(() => _bounce = true),
+      child: AnimatedScale(
+        scale: _bounce ? 1.18 : 1,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        onEnd: () {
+          if (_bounce) setState(() => _bounce = false);
+        },
+        child: AnimatedBuilder(
+          animation: _float,
+          builder: (_, child) => Transform.translate(
+            offset: Offset(0, -6 * Curves.easeInOut.transform(_float.value)),
+            child: child,
+          ),
+          child: SizedBox(
+            width: widget.size,
+            height: widget.size * 0.88,
+            child: CustomPaint(
+              painter: _CloudMascotPainter(
+                showSun: widget.showSun,
+                showLightning: widget.showLightning,
+              ),
+            ),
+          ),
         ),
       ),
     );

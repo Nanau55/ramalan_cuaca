@@ -15,6 +15,7 @@ class InsightsScreen extends StatefulWidget {
 class _InsightsScreenState extends State<InsightsScreen> {
   bool _isWetSeason = true;
   String _selectedFilter = 'Semua';
+  int _month = 0;
 
   static const _filters = ['Semua', 'Hujan Lebat', 'Hujan Ringan', 'Cerah'];
 
@@ -135,10 +136,37 @@ class _InsightsScreenState extends State<InsightsScreen> {
               const SizedBox(height: 18),
               SizedBox(
                 height: 175,
-                child: CustomPaint(
-                  size: const Size(double.infinity, 175),
-                  painter: _ClimateChartPainter(points: points),
+                child: LayoutBuilder(
+                  builder: (context, box) => GestureDetector(
+                    onTapDown: (d) => setState(
+                      () => _month =
+                          (d.localPosition.dx / box.maxWidth * points.length)
+                              .floor()
+                              .clamp(0, points.length - 1),
+                    ),
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey(_isWetSeason),
+                      tween: Tween(begin: 0, end: 1),
+                      duration: const Duration(milliseconds: 600),
+                      curve: Curves.easeOutCubic,
+                      builder: (_, progress, __) => CustomPaint(
+                        size: Size(box.maxWidth, 175),
+                        painter: _ClimateChartPainter(
+                          points: points,
+                          progress: progress,
+                          selected: _month,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                '${points[_month].month}: ${points[_month].temp}°C, '
+                'intensitas hujan relatif '
+                '${(points[_month].rainfallNormalized * 100).round()}%',
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -363,7 +391,14 @@ class _SeasonTab extends StatelessWidget {
 class _ClimateChartPainter extends CustomPainter {
   final List<MonthlyClimatePoint> points;
 
-  _ClimateChartPainter({required this.points});
+  final double progress;
+  final int selected;
+
+  _ClimateChartPainter({
+    required this.points,
+    required this.progress,
+    required this.selected,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -387,7 +422,7 @@ class _ClimateChartPainter extends CustomPainter {
 
       // Bar curah hujan
       final barWidth = 22.0;
-      final barHeight = (chartHeight - 16) * p.rainfallNormalized;
+      final barHeight = (chartHeight - 16) * p.rainfallNormalized * progress;
       final barRect = RRect.fromRectAndCorners(
         Rect.fromLTWH(
           cx - barWidth / 2,
@@ -400,7 +435,10 @@ class _ClimateChartPainter extends CustomPainter {
       );
       canvas.drawRRect(
         barRect,
-        Paint()..color = const Color(0xFFBFD7FF).withValues(alpha: 0.72),
+        Paint()
+          ..color = i == selected
+              ? const Color(0xFF3B82F6)
+              : const Color(0xFFBFD7FF),
       );
 
       // Posisi garis suhu
@@ -458,5 +496,7 @@ class _ClimateChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ClimateChartPainter oldDelegate) =>
-      oldDelegate.points != points;
+      oldDelegate.points != points ||
+      oldDelegate.progress != progress ||
+      oldDelegate.selected != selected;
 }

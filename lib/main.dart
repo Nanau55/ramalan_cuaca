@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'screens/splash_screen.dart';
@@ -17,6 +18,10 @@ class AwanKuApp extends StatelessWidget {
       title: 'AwanKu',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      // Daftar bisa digeser pakai mouse di desktop
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        dragDevices: PointerDeviceKind.values.toSet(),
+      ),
       home: const SplashScreen(),
     );
   }

@@ -18,7 +18,17 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   void _openAssistant() {
     Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const AssistantScreen()));
+        .push(MaterialPageRoute(
+          builder: (_) => ColoredBox(
+            color: AppColors.backgroundTop,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 800),
+                child: const AssistantScreen(),
+              ),
+            ),
+          ),
+        ));
   }
 
   @override
@@ -28,6 +38,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
       ForecastScreen(onOpenAssistant: _openAssistant),
       const InsightsScreen(),
     ];
+
+    final wide = MediaQuery.sizeOf(context).width >= 900;
 
     return Scaffold(
       body: Container(
@@ -39,13 +51,60 @@ class _MainShellScreenState extends State<MainShellScreen> {
           ),
         ),
         child: SafeArea(
+          top: _currentIndex != 0,
           bottom: false,
-          child: IndexedStack(index: _currentIndex, children: pages),
+          child: Row(
+            children: [
+              if (wide)
+                NavigationRail(
+                  backgroundColor: AppColors.primaryBlue,
+                  indicatorColor: Colors.white,
+                  selectedIndex: _currentIndex,
+                  onDestinationSelected: (i) =>
+                      setState(() => _currentIndex = i),
+                  labelType: NavigationRailLabelType.all,
+                  selectedIconTheme:
+                      const IconThemeData(color: AppColors.primaryBlue),
+                  unselectedIconTheme:
+                      const IconThemeData(color: Colors.white),
+                  selectedLabelTextStyle: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  unselectedLabelTextStyle:
+                      const TextStyle(color: Colors.white),
+                  destinations: const [
+                    NavigationRailDestination(
+                      icon: Icon(Icons.wb_sunny_outlined),
+                      label: Text('Today'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.calendar_today_outlined),
+                      label: Text('Forecast'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.bar_chart_rounded),
+                      label: Text('Insights'),
+                    ),
+                  ],
+                ),
+              Expanded(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: _currentIndex == 0 ? double.infinity : 1120,
+                    ),
+                    child: IndexedStack(index: _currentIndex, children: pages),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-      bottomNavigationBar: Container(
+      bottomNavigationBar: wide ? null : Container(
         decoration: BoxDecoration(
-          color: AppColors.surfaceWhite,
+          color: AppColors.softBlueBg,
           border: Border(
             top: BorderSide(color: AppColors.borderSoft.withValues(alpha: 0.7)),
           ),
@@ -106,7 +165,7 @@ class _NavItem extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? AppColors.softBlueBg : Colors.transparent,
+            color: selected ? Colors.white : Colors.transparent,
             borderRadius: BorderRadius.circular(18),
           ),
           child: Column(
